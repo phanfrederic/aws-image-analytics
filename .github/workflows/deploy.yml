@@ -35,6 +35,21 @@ jobs:
         run: |
           pylint services/ 
 
+  test:
+    needs: "check"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - name: "Install test runner"
+        run: |
+          pip install pytest
+      
+      - name: ""
+        run: |
+          pytest tests/
+
   bootstrap:
     needs: "prepare"
     outputs:
