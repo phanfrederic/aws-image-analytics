@@ -19,6 +19,21 @@ jobs:
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
           echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
 
+  check:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - name: "Install linter"
+        run: |
+          pip install boto3 pylint
+      
+      - continue-on-error: true
+        name: "Analyze Python code"
+        run: |
+          pylint services/ 
+
   bootstrap:
     needs: "prepare"
     outputs:
