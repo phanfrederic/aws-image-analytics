@@ -46,7 +46,7 @@ jobs:
         run: |
           pip install pytest
       
-      - name: ""
+      - name: "Execute Python test(s)"
         run: |
           pytest tests/
 
