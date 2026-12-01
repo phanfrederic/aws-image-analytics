@@ -20,6 +20,7 @@ jobs:
           echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
 
   check:
+    needs: "prepare"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"

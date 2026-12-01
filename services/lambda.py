@@ -1,9 +1,10 @@
-import boto3
 import datetime
 import decimal
 import json
 import os
 import urllib
+
+import boto3
 
 dynamodb_client = boto3.resource("dynamodb")
 dynamodb_table = dynamodb_client.Table(os.environ["TABLE_NAME"])
@@ -35,7 +36,7 @@ def handler(event, context):
           {
             "LabelName": label["Name"], 
             "LabelConfidence": decimal.Decimal(str(round(label["Confidence"], 2)))
-          } 
+          }
           for label in rekognition_response["Labels"]
         ]
 
@@ -47,12 +48,12 @@ def handler(event, context):
           }
         )
 
-    except Exception as e : 
+    except Exception as e :
       item_failure_list.append(
         {
           "itemIdentifier": sqs_record["messageId"]
         }
       )
       print(e)
-  
+
   return {"batchItemFailures": item_failure_list}
