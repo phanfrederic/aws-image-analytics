@@ -28,7 +28,7 @@ jobs:
       
       - name: "Install linter"
         run: |
-          pip install boto3 pylint
+          pip install pylint
       
       - continue-on-error: true
         name: "Analyze Python code"
@@ -44,7 +44,7 @@ jobs:
       
       - name: "Install test runner"
         run: |
-          pip install pytest
+          pip install moto pytest
       
       - name: "Execute Python test(s)"
         run: |
