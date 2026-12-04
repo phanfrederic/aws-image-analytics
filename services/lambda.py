@@ -1,4 +1,3 @@
-import decimal
 import json
 
 import dynamodb
@@ -25,4 +24,6 @@ def handler(event: dict, _context: any) -> dict:
             )
             print(e)
 
-    return {"batchItemFailures": item_failure_list}
+    return {
+        "batchItemFailures": item_failure_list
+    }
