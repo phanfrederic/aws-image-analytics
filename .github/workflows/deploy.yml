@@ -84,6 +84,7 @@ jobs:
     needs:
       - "prepare"
       - "bootstrap"
+      - "test"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"
