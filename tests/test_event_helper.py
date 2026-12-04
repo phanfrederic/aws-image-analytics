@@ -1,3 +1,4 @@
+import decimal
 import pytest
 
 import services.event_helper
@@ -22,28 +23,26 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
 
     assert services.event_helper.extract_record(s3_record) == ("test-bucket", expected_result)
 
-@pytest
-def test_format_label() -> None:
-    rekognition_label = {
-        "Labels": [
+@pytest.mark.parametrize(
+    "test_input, expected_result", [
+        (
             {
-                "Name": "Mobile",
-                "Confidence": 99.997
-            },
-            {
-                "Name": "Cell",
-                "Confidence": 97.177
-            }
-        ]
-    }
-
-    assert services.event_helper.format_label(rekognition_label) == [
-        {
-            "LabelName": "Mobile", 
-            "LabelConfidence": 99.997
-        },
-        {
-            "LabelName": "Cell", 
-            "LabelConfidence": 97.177
-        }
+                "Labels": [
+                    {"Name": "Mobile", "Confidence": 99.997},
+                    {"Name": "Cell", "Confidence": 97.177}
+                ]
+            }, 
+            [
+                {"LabelName": "Mobile", "LabelConfidence": 99.997},
+                {"LabelName": "Cell", "LabelConfidence": 97.177}
+            ]
+        ),
+        (
+            {"Labels": []},
+            []
+        )
     ]
+)
+def test_format_label(test_input: dict, expected_result: list) -> None:
+    assert services.event_helper.format_label(test_input) == expected_result
+    assert all(isinstance(result["LabelConfidence"], decimal.Decimal) for result in expected_result)
