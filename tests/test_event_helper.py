@@ -33,8 +33,8 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
                 ]
             }, 
             [
-                {"LabelName": "Mobile", "LabelConfidence": decimal.Decimal(100.00)},
-                {"LabelName": "Cell", "LabelConfidence": decimal.Decimal(97.18)}
+                {"LabelName": "Mobile", "LabelConfidence": decimal.Decimal("100.00")},
+                {"LabelName": "Cell", "LabelConfidence": decimal.Decimal("97.18")}
             ]
         ),
         (
