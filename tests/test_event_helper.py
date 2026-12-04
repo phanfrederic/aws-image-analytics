@@ -28,13 +28,13 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
         (
             {
                 "Labels": [
-                    {"Name": "Mobile", "Confidence": 99.997},
-                    {"Name": "Cell", "Confidence": 97.177}
+                    {"Name": "Hello", "Confidence": 99.997},
+                    {"Name": "World", "Confidence": 97.177}
                 ]
             }, 
             [
-                {"LabelName": "Mobile", "LabelConfidence": decimal.Decimal("100.00")},
-                {"LabelName": "Cell", "LabelConfidence": decimal.Decimal("97.18")}
+                {"LabelName": "Hello", "LabelConfidence": decimal.Decimal("100.00")},
+                {"LabelName": "World", "LabelConfidence": decimal.Decimal("97.18")}
             ]
         ),
         (
@@ -44,5 +44,6 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
     ]
 )
 def test_format_label(test_input: dict, expected_result: list) -> None:
-    assert services.event_helper.format_label(test_input) == expected_result
-    assert all(isinstance(result["LabelConfidence"], decimal.Decimal) for result in expected_result)
+    actual_result = services.event_helper.format_label(test_input)
+    assert actual_result == expected_result
+    assert all(isinstance(result["LabelConfidence"], decimal.Decimal) for result in actual_result)
