@@ -1,10 +1,11 @@
 import os
+from __future__ import annotations
+from typing import TYPE_CHECKING
 
-import boto3
+if TYPE_CHECKING:
+    from types_boto3_rekognition.client import RekognitionClient
 
-rekognition_client = boto3.client("rekognition")
-
-def detect_label(bucket_name: str, object_key: str) -> dict:
+def detect_label(bucket_name: str, object_key: str, rekognition_client: RekognitionClient) -> dict:
     return rekognition_client.detect_labels(
         Image = {
             "S3Object": {

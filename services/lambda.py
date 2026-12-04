@@ -1,8 +1,15 @@
 import json
+import os
+
+import boto3
 
 import dynamodb
 import event_helper
 import rekognition
+
+dynamodb_client = boto3.resource("dynamodb")
+dynamodb_table = dynamodb_client.Table(os.environ["TABLE_NAME"])
+rekognition_client = boto3.client("rekognition")
 
 def handler(event: dict, _context: any) -> dict:
     item_failure_list = []
@@ -12,9 +19,9 @@ def handler(event: dict, _context: any) -> dict:
             s3_event = json.loads(sqs_record["body"])
             for s3_record in s3_event.get("Records", []):
                 bucket_name, object_key = event_helper.extract_record(s3_record)
-                rekognition_response = rekognition.detect_label(bucket_name, object_key)
+                rekognition_response = rekognition.detect_label(bucket_name, object_key, rekognition_client)
                 label_list = event_helper.format_label(rekognition_response)
-                dynamodb.put_item(label_list, object_key)
+                dynamodb.put_item(dynamodb_table, label_list, object_key)
 
         except Exception as e :
             item_failure_list.append(

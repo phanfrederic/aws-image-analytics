@@ -1,12 +1,11 @@
 import datetime
-import os
+from __future__ import annotations
+from typing import TYPE_CHECKING
 
-import boto3
+if TYPE_CHECKING:
+    from types_boto3_dynamodb.service_resource import Table
 
-dynamodb_client = boto3.resource("dynamodb")
-dynamodb_table = dynamodb_client.Table(os.environ["TABLE_NAME"])
-
-def put_item(label_list: list, object_key: str) -> None:
+def put_item(dynamodb_table: Table, label_list: list, object_key: str) -> None:
     dynamodb_table.put_item(
         Item = {
             "ImageLabel": label_list,
