@@ -25,7 +25,7 @@ def handler(event: dict, _context: any) -> dict:
                     for label in rekognition_response["Labels"]
                 ]
 
-                dynamodb.put_item(object_key, label_list)
+                dynamodb.put_item(label_list, object_key)
 
         except Exception as e :
             item_failure_list.append(
