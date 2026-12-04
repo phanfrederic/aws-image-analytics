@@ -19,7 +19,8 @@ def handler(event: dict, _context: any) -> dict:
             s3_event = json.loads(sqs_record["body"])
             for s3_record in s3_event.get("Records", []):
                 bucket_name, object_key = event_helper.extract_record(s3_record)
-                rekognition_response = rekognition.detect_label(bucket_name, object_key, rekognition_client)
+                rekognition_response = rekognition.detect_label(bucket_name, object_key, 
+                                                                rekognition_client)
                 label_list = event_helper.format_label(rekognition_response)
                 dynamodb.put_item(dynamodb_table, label_list, object_key)
 
