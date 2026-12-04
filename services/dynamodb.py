@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 def put_item(dynamodb_table: Table, label_list: list, object_key: str) -> None:
     dynamodb_table.put_item(
-        Item = {
+        Item={
             "ImageLabel": label_list,
             "ObjectKey": object_key,
             "UploadTime": datetime.datetime.now(datetime.UTC).isoformat()
