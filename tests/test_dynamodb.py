@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import datetime
 import decimal
+from typing import TYPE_CHECKING
 
 import boto3
 import pytest
 from moto import mock_aws
+if TYPE_CHECKING:
+    from types_boto3_dynamodb.service_resource import Table
 
 from services.dynamodb import put_item
 
@@ -22,7 +27,7 @@ def dynamodb_table():
             TableName="test-table"
         ) 
 
-def test_put_item(dynamodb_table) -> None:
+def test_put_item(dynamodb_table: Table) -> None:
     label_list = [
         {"LabelName": "Hello", "LabelConfidence": decimal.Decimal("100.00")},
         {"LabelName": "World", "LabelConfidence": decimal.Decimal("97.18")}
