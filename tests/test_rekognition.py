@@ -15,6 +15,16 @@ def test_detect_label(monkeypatch):
             }
         ]
     }
+    actual_result = detect_label("test-bucket", "hello.png", mock_client)
 
-    result = detect_label("test-bucket", "hello.png", mock_client)
-    assert result["Labels"][0]["Name"] == "Hello"
+    mock_client.detect_labels.assert_called_once_with(
+        Image = {
+            "S3Object": {
+                "Bucket": "test-bucket",
+                "Name": "hello.png"
+            }
+        },
+        MaxLabels = 10,
+        MinConfidence = 80
+    )
+    assert actual_result["Labels"][0]["Name"] == "Hello"
