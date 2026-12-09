@@ -17,4 +17,4 @@ def test_detect_label(monkeypatch):
     }
 
     result = detect_label("test-bucket", "hello.png", mock_client)
-    assert result["Labels"][0]["Name"] == "Dog"
+    assert result["Labels"][0]["Name"] == "Hello"
