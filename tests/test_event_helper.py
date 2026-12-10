@@ -43,7 +43,6 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
         )
     ]
 )
-@pytest.mark.skip(reason="skip for now")
 def test_format_label(test_input: dict, expected_result: list) -> None:
     actual_result = format_label(test_input)
     assert actual_result == expected_result

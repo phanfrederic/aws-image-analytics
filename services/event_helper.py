@@ -9,7 +9,6 @@ def extract_record(s3_record: dict) -> tuple:
 
 def format_label(rekognition_response: dict) -> list:
     print("Formatting label(s) of Rekognition response")
-    a=1/0
     return [
         {
             "LabelName": label["Name"], 
