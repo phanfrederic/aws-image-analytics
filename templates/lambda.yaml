@@ -15,8 +15,6 @@ Parameters:
     Type: "Number"
   S3BucketArn:
     Type: "String"
-  S3BucketName:
-    Type: "String"
   SqsQueueArn:
     Type: "String"
 

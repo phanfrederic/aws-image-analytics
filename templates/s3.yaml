@@ -3,8 +3,6 @@ AWSTemplateFormatVersion: "2010-09-09"
 Outputs:
   S3BucketArn:
     Value: !GetAtt S3Bucket.Arn
-  S3BucketName:
-    Value: !Ref S3Bucket
 
 Parameters:
   SqsQueueArn:
