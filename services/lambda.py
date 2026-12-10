@@ -1,5 +1,6 @@
 import json
 import os
+import traceback
 
 import boto3
 
@@ -25,7 +26,7 @@ def handler(event: dict, _context: any) -> dict:
                 dynamodb.put_item(dynamodb_table, label_list, object_key)
 
         except Exception as exception :
-            print("An error has occured while handling S3 object in Lambda function : ", exception)
+            print("An error has occured while handling S3 object in Lambda function : ", traceback.format_exc())
             item_failure_list.append(
                 {
                     "itemIdentifier": sqs_record["messageId"]
