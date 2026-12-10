@@ -28,17 +28,31 @@ def test_extract_record(test_input: str, expected_result: str) -> None:
         (
             {
                 "Labels": [
-                    {"Name": "Hello", "Confidence": 99.997},
-                    {"Name": "World", "Confidence": 97.177}
+                    {
+                        "Name": "Hello", 
+                        "Confidence": 99.997
+                    },
+                    {
+                        "Name": "World", 
+                        "Confidence": 97.177
+                    }
                 ]
             }, 
             [
-                {"LabelName": "Hello", "LabelConfidence": decimal.Decimal("100.00")},
-                {"LabelName": "World", "LabelConfidence": decimal.Decimal("97.18")}
+                {
+                    "LabelName": "Hello", 
+                    "LabelConfidence": decimal.Decimal("100.00")
+                },
+                {
+                    "LabelName": "World", 
+                    "LabelConfidence": decimal.Decimal("97.18")
+                }
             ]
         ),
         (
-            {"Labels": []},
+            {
+                "Labels": []
+            },
             []
         )
     ]

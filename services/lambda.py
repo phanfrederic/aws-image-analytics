@@ -13,11 +13,11 @@ dynamodb_table = dynamodb_client.Table(os.environ["TABLE_NAME"])
 rekognition_client = boto3.client("rekognition")
 
 def handler(event: dict, _context: any) -> dict:
-    item_failure_list = []
+    failure_list = []
 
     for sqs_record in event.get("Records", []):
         try:
-            s3_event = json.loads(sqs_record["body"])
+            s3_event = json.loads(sqs_record.get("body", {}))
             for s3_record in s3_event.get("Records", []):
                 bucket_name, object_key = event_helper.extract_record(s3_record)
                 rekognition_response = rekognition.detect_label(bucket_name, object_key,
@@ -25,15 +25,15 @@ def handler(event: dict, _context: any) -> dict:
                 label_list = event_helper.format_label(rekognition_response)
                 dynamodb.put_item(dynamodb_table, label_list, object_key)
 
-        except Exception :
+        except:
             exception_detail = f"An error has occured while handling S3 object in Lambda function : {traceback.format_exc()}"
             print(exception_detail.replace("\n", "\r"))
-            item_failure_list.append(
+            failure_list.append(
                 {
                     "itemIdentifier": sqs_record["messageId"]
                 }
             )
 
     return {
-        "batchItemFailures": item_failure_list
+        "batchItemFailures": failure_list
     }

@@ -18,24 +18,35 @@ def dynamodb_table():
         dynamodb_client = boto3.resource("dynamodb", region_name="eu-west-3")
         yield dynamodb_client.create_table(
             AttributeDefinitions=[
-                {"AttributeName": "ObjectKey", "AttributeType": "S"}
+                {
+                    "AttributeName": "ObjectKey", 
+                    "AttributeType": "S"
+                }
             ],
             BillingMode="PAY_PER_REQUEST",
             KeySchema=[
-                {"AttributeName": "ObjectKey", "KeyType": "HASH"}
+                {
+                    "AttributeName": "ObjectKey", 
+                    "KeyType": "HASH"
+                }
             ],
             TableName="test-table"
         ) 
 
 def test_put_item(dynamodb_table: Table) -> None:
     label_list = [
-        {"LabelName": "Hello", "LabelConfidence": decimal.Decimal("100.00")},
-        {"LabelName": "World", "LabelConfidence": decimal.Decimal("97.18")}
+        {
+            "LabelName": "Hello", 
+            "LabelConfidence": decimal.Decimal("100.00")
+        },
+        {
+            "LabelName": "World", 
+            "LabelConfidence": decimal.Decimal("97.18")
+        }
     ]
     object_key = "folder/hello world.jpg"
 
     put_item(dynamodb_table, label_list, object_key)
-
     item_attribute = dynamodb_table.get_item(
         Key={
            "ObjectKey": object_key 
