@@ -33,7 +33,7 @@ jobs:
       - continue-on-error: true
         name: "Analyze CloudFormation code"
         run: |
-          cfn-lint main.yaml templates/*.yml
+          cfn-lint main.yaml templates/**/*.yml
 
   check_py:
     needs: "prepare"
