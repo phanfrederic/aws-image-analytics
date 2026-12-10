@@ -19,7 +19,23 @@ jobs:
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
           echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
 
-  check:
+  check_cfn:
+    needs: "prepare"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - name: "Install linter"
+        run: |
+          pip install cfn-lint
+      
+      - continue-on-error: true
+        name: "Analyze CloudFormation code"
+        run: |
+          cfn-lint main.yaml templates/*.yml
+
+  check_py:
     needs: "prepare"
     runs-on: "ubuntu-latest"
     steps:
@@ -36,7 +52,7 @@ jobs:
           pylint services/ 
 
   test:
-    needs: "check"
+    needs: "prepare"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"
@@ -51,7 +67,7 @@ jobs:
           python3 -m pytest tests/
 
   bootstrap:
-    needs: "prepare"
+    needs: "test"
     outputs:
       artifact-bucket-name: "${{ steps.get-artifact-bucket-name.outputs.bucket-name }}"
     runs-on: "ubuntu-latest"
@@ -81,10 +97,7 @@ jobs:
           echo "bucket-name=$artifact_bucket_name" >> $GITHUB_OUTPUT
 
   deploy:
-    needs:
-      - "prepare"
-      - "bootstrap"
-      - "test"
+    needs: "bootstrap"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"
