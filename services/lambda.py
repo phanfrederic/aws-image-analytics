@@ -24,13 +24,13 @@ def handler(event: dict, _context: any) -> dict:
                 label_list = event_helper.format_label(rekognition_response)
                 dynamodb.put_item(dynamodb_table, label_list, object_key)
 
-        except Exception as e :
+        except Exception as exception :
+            print("An error has occured while handling S3 object in Lambda function : ", exception)
             item_failure_list.append(
                 {
                     "itemIdentifier": sqs_record["messageId"]
                 }
             )
-            print(e)
 
     return {
         "batchItemFailures": item_failure_list
