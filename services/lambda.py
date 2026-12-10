@@ -26,7 +26,10 @@ def handler(event: dict, _context: any) -> dict:
                 dynamodb.put_item(dynamodb_table, label_list, object_key)
 
         except:
-            exception_detail = f"An error has occured while handling S3 object in Lambda function : {traceback.format_exc()}"
+            exception_detail = (
+                "An error has occured while handling S3 object "
+                f"in Lambda function : {traceback.format_exc()}"
+            )
             print(exception_detail.replace("\n", "\r"))
             failure_list.append(
                 {
