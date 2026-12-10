@@ -1,8 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
 Parameters:
-  DeploymentEnvironment:
-    Type: "String"
   LambdaRekognitionMaxLabels:
     Type: "Number"
   LambdaRekognitionMinConfidence:

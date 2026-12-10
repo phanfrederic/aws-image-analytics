@@ -1,6 +1,5 @@
 {
     "cloudformation_stack_parameter": {
-        "DeploymentEnvironment": "development",
         "LambdaRekognitionMaxLabels": "10",
         "LambdaRekognitionMinConfidence": "80",
         "LambdaRuntime": "python3.14",
@@ -10,8 +9,8 @@
     },
     "github_workflow_configuration": {
         "assumed_role_arn": "arn:aws:iam::792682046860:role/GitHubAction-AssumeRoleWithAction",
-        "bootstrap_stack_name": "image-analytics-bootstrap-stack",
+        "bootstrap_stack_name": "image-analytics-development-bootstrap-stack",
         "deployment_region_name": "eu-west-1",
-        "deploy_stack_name": "image-analytics-deploy-stack"
+        "deploy_stack_name": "image-analytics-development-deploy-stack"
     }
 }
