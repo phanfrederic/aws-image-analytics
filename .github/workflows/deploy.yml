@@ -11,7 +11,7 @@ jobs:
       - id: "load-environment-configuration"
         env:
           PARAMETER_FILE_FORMAT: "{ParameterKey: .key, ParameterValue: .value}"
-          PARAMETER_FILE_NAME: "parameters/${{ inputs.environment || 'development' }}.json"
+          PARAMETER_FILE_NAME: "infra/config/${{ inputs.environment || 'development' }}.json"
         name: "Load environment configuration"
         run: |
           STACK_PARAMETER=$(jq -ce "[.cloudformation_stack_parameter | to_entries[] | $PARAMETER_FILE_FORMAT]" "$PARAMETER_FILE_NAME" | base64 -w 0)
