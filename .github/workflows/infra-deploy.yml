@@ -1,5 +1,21 @@
 jobs:
+  check:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - name: "Install linter"
+        run: |
+          pip install cfn-lint
+      
+      - name: "Analyze CloudFormation code"
+        run: |
+          cfn-lint --non-zero-exit-code error --template ./infra/*.yaml ./infra/**/*.yaml
+
   prepare:
+    needs:
+      - "check"
     outputs:
       cloudformation-stack-parameter: "${{ steps.load-environment-configuration.outputs.stack-parameter }}"
       github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
@@ -18,20 +34,6 @@ jobs:
           echo "stack-parameter=$STACK_PARAMETER" >> $GITHUB_OUTPUT
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
           echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
-
-  check:
-    runs-on: "ubuntu-latest"
-    steps:
-      - name: "Check out repository"
-        uses: "actions/checkout@v7"
-      
-      - name: "Install linter"
-        run: |
-          pip install cfn-lint
-      
-      - name: "Analyze CloudFormation code"
-        run: |
-          cfn-lint --non-zero-exit-code error --template ./infra/*.yaml ./infra/**/*.yaml
 
   bootstrap:
     needs:
