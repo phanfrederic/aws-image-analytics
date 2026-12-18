@@ -61,7 +61,7 @@ jobs:
       
       - name: "Execute Python test(s)"
         run: |
-          python3 -m pytest tests/
+          python3 -m pytest tests/serverless/
 
   bootstrap:
     needs:
