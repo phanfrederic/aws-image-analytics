@@ -70,13 +70,13 @@ Resources:
 
   LambdaFunction:
     Properties:
-      Code: "../../src/serverless/handlers/"
+      Code: "../../src/serverless/"
       Environment:
         Variables:
           MAX_LABELS: !Ref LambdaRekognitionMaxLabels
           MIN_CONFIDENCE: !Ref LambdaRekognitionMinConfidence
           TABLE_NAME: !Ref DynamoDbTableName
-      Handler: "lambda.handler"
+      Handler: "handlers.lambda.handler"
       Role: !GetAtt IamRole.Arn
       Runtime: !Ref LambdaRuntime
       Timeout: !Ref LambdaTimeout
