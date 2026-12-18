@@ -135,7 +135,7 @@ on:
     branches:
       - "main"
     paths:
-      - "./.github/deploy-infra.yml"
+      - "./.github/infra-deploy.yml"
       - "./infra/**"
   workflow_dispatch:
     inputs:
