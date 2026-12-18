@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from services.rekognition import detect_label
+from src.serverless.services.rekognition import detect_label
 
 def test_detect_label(monkeypatch):
     monkeypatch.setenv("MAX_LABELS", "10")

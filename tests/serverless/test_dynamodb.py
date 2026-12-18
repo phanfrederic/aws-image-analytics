@@ -10,7 +10,7 @@ from moto import mock_aws
 if TYPE_CHECKING:
     from types_boto3_dynamodb.service_resource import Table
 
-from services.dynamodb import put_item
+from src.serverless.services.dynamodb import put_item
 
 @pytest.fixture
 def dynamodb_table():

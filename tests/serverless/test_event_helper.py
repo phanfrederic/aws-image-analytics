@@ -1,7 +1,7 @@
 import decimal
 import pytest
 
-from services.event_helper import extract_record, format_label
+from src.serverless.services.event_helper import extract_record, format_label
 
 @pytest.mark.parametrize(
     "test_input, expected_result", [
