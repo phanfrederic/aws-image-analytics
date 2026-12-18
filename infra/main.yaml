@@ -17,7 +17,7 @@ Parameters:
 Resources:
   DynamoDbStack:
     Properties:
-      TemplateURL: "./templates/dynamodb.yaml"
+      TemplateURL: "./shared/dynamodb.yaml"
     Type: "AWS::CloudFormation::Stack"
 
   LambdaStack:
@@ -31,14 +31,14 @@ Resources:
         LambdaTimeout: !Ref LambdaTimeout
         S3BucketArn: !GetAtt S3Stack.Outputs.S3BucketArn
         SqsQueueArn: !GetAtt SqsStack.Outputs.SqsQueueArn
-      TemplateURL: "./templates/lambda.yaml"
+      TemplateURL: "./serverless/lambda.yaml"
     Type: "AWS::CloudFormation::Stack"
 
   S3Stack:
     Properties:
       Parameters:
         SqsQueueArn: !GetAtt SqsStack.Outputs.SqsQueueArn
-      TemplateURL: "./templates/s3.yaml"
+      TemplateURL: "./serverless/s3.yaml"
     Type: "AWS::CloudFormation::Stack"
   
   SqsStack:
@@ -46,5 +46,5 @@ Resources:
       Parameters:
         SqsRedrivePolicyMaxReceiveCount: !Ref SqsRedrivePolicyMaxReceiveCount
         SqsVisibilityTimeout: !Ref SqsVisibilityTimeout
-      TemplateURL: "./templates/sqs.yaml"
+      TemplateURL: "./serverless/sqs.yaml"
     Type: "AWS::CloudFormation::Stack"
