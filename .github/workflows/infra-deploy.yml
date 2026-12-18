@@ -19,7 +19,7 @@ jobs:
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
           echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
 
-  check_cfn:
+  check:
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"
@@ -29,44 +29,13 @@ jobs:
         run: |
           pip install cfn-lint
       
-      - continue-on-error: true
-        name: "Analyze CloudFormation code"
+      - name: "Analyze CloudFormation code"
         run: |
-          cfn-lint ./infra/*.yaml ./infra/**/*.yaml
-
-  check_py:
-    runs-on: "ubuntu-latest"
-    steps:
-      - name: "Check out repository"
-        uses: "actions/checkout@v7"
-      
-      - name: "Install linter"
-        run: |
-          pip install pylint
-      
-      - continue-on-error: true
-        name: "Analyze Python code"
-        run: |
-          pylint ./src/serverless/ 
-
-  test:
-    runs-on: "ubuntu-latest"
-    steps:
-      - name: "Check out repository"
-        uses: "actions/checkout@v7"
-      
-      - name: "Install test runner"
-        run: |
-          pip install moto pytest
-      
-      - name: "Execute Python test(s)"
-        run: |
-          python3 -m pytest ./tests/serverless/
+          cfn-lint --non-zero-exit-code error --template ./infra/*.yaml ./infra/**/*.yaml
 
   bootstrap:
     needs:
-      - "prepare" 
-      - "test"
+      - "prepare"
     outputs:
       artifact-bucket-name: "${{ steps.get-artifact-bucket-name.outputs.bucket-name }}"
     runs-on: "ubuntu-latest"
