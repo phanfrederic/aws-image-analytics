@@ -4,9 +4,9 @@ import traceback
 
 import boto3
 
-from src.serverless.services import dynamodb
-from src.serverless.services import event_helper
-from src.serverless.services import rekognition
+from services import dynamodb
+from services import event_helper
+from services import rekognition
 
 dynamodb_client = boto3.resource("dynamodb")
 dynamodb_table = dynamodb_client.Table(os.environ["TABLE_NAME"])
