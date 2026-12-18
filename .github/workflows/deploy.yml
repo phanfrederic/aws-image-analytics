@@ -11,7 +11,7 @@ jobs:
       - id: "load-environment-configuration"
         env:
           PARAMETER_FILE_FORMAT: "{ParameterKey: .key, ParameterValue: .value}"
-          PARAMETER_FILE_NAME: "infra/config/${{ inputs.environment || 'development' }}.json"
+          PARAMETER_FILE_NAME: "./infra/config/${{ inputs.environment || 'development' }}.json"
         name: "Load environment configuration"
         run: |
           STACK_PARAMETER=$(jq -ce "[.cloudformation_stack_parameter | to_entries[] | $PARAMETER_FILE_FORMAT]" "$PARAMETER_FILE_NAME" | base64 -w 0)
@@ -32,7 +32,7 @@ jobs:
       - continue-on-error: true
         name: "Analyze CloudFormation code"
         run: |
-          cfn-lint infra/*.yaml infra/**/*.yaml
+          cfn-lint ./infra/*.yaml ./infra/**/*.yaml
 
   check_py:
     runs-on: "ubuntu-latest"
@@ -47,7 +47,7 @@ jobs:
       - continue-on-error: true
         name: "Analyze Python code"
         run: |
-          pylint src/serverless/ 
+          pylint ./src/serverless/ 
 
   test:
     runs-on: "ubuntu-latest"
@@ -61,7 +61,7 @@ jobs:
       
       - name: "Execute Python test(s)"
         run: |
-          python3 -m pytest tests/serverless/
+          python3 -m pytest ./tests/serverless/
 
   bootstrap:
     needs:
@@ -112,7 +112,7 @@ jobs:
 
       - name: "Create parameter file"
         run: |
-          printf "${{ needs.prepare.outputs.cloudformation-stack-parameter }}" | base64 -d > cloudformation-parameter-list.json
+          printf "${{ needs.prepare.outputs.cloudformation-stack-parameter }}" | base64 -d > ./cloudformation-parameter-list.json
           echo "${{ needs.prepare.outputs.cloudformation-stack-parameter }}"
 
       - name: "Package CloudFormation template(s)"
