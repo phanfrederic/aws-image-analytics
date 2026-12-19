@@ -66,6 +66,9 @@ jobs:
             --output text \
             --query "Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
             --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
+          if [[ -z "$artifact_bucket_name" || "$artifact_bucket_name" == "None" ]]; then 
+            exit 1
+          fi
           echo "bucket-name=$artifact_bucket_name" >> "$GITHUB_OUTPUT"
 
   deploy:

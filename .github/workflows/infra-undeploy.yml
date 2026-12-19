@@ -8,9 +8,9 @@ jobs:
       - name: "Check out repository"
         uses: "actions/checkout@v7"
       
-      - id: "load-environment-configuration"
-        env: 
+      - env: 
           PARAMETER_FILE_NAME: "./infra/config/${{ inputs.environment || 'development' }}.json"
+        id: "load-environment-configuration"
         name: "Load environment configuration"
         run: |
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
