@@ -12,7 +12,7 @@ jobs:
       - name: "Analyze CloudFormation code"
         run: |
           cfn-lint \
-            --non-zero-exit-code error \
+            --non-zero-exit-code informational \
             --template ./infra/*.yaml ./infra/**/*.yaml
 
   prepare:
