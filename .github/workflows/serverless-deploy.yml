@@ -1,0 +1,139 @@
+jobs:
+  check:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+
+      - name: "Install linter"
+        run: |
+          pip install pylint
+
+      - name: "Analyze Python code"
+        run: |
+          pylint \
+            --fail-under=8 \
+            --files=./src/serverless/
+
+  test:
+    needs:
+      - "check"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - name: "Install test runner"
+        run: |
+          pip install moto pytest
+      
+      - name: "Execute Python test(s)"
+        run: |
+          python3 -m pytest ./tests/serverless
+
+  prepare:
+    needs:
+      - "test"
+    outputs:
+      cloudformation-stack-parameter: "${{ steps.load-environment-configuration.outputs.stack-parameter }}"
+      github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+
+      - env:
+          PARAMETER_FILE_FORMAT: "{ParameterKey: .key, ParameterValue: .value}"
+          PARAMETER_FILE_NAME: "./infra/config/${{ inputs.environment || 'development' }}.json"
+        id: "load-environment-configuration"
+        name: "Load environment configuration"
+        run: |
+          STACK_PARAMETER=$(jq -ce "[.cloudformation_stack_parameter | to_entries[] | $PARAMETER_FILE_FORMAT]" "$PARAMETER_FILE_NAME" | base64 -w 0)
+          echo "stack-parameter=$STACK_PARAMETER" >> "$GITHUB_OUTPUT"
+          WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
+          echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> "$GITHUB_OUTPUT"
+
+  bootstrap:
+    needs:
+      - "prepare"
+    outputs:
+      lambda-function-name: "${{ steps.get-lambda-function-name.outputs.function-name }}"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Configure AWS credential"
+        uses: "aws-actions/configure-aws-credentials@v6"
+        with:
+          aws-region: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
+          role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
+
+      - id: "get-lambda-function-name"
+        name: "Get Lambda function name"
+        run: |
+          lambda_stack_id=$(aws cloudformation describe-stack-resources \
+            --logical-resource-id "LambdaStack" \
+            --output text \
+            --query "StackResources[0].PhysicalResourceId" \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}")
+          if [[ -z "$lambda_stack_id" || "$lambda_stack_id" == "None" ]]; then 
+            exit 1
+          fi
+
+          lambda_function_name=$(aws cloudformation describe-stack-resources \
+            --logical-resource-id "LambdaFunction" \
+            --output text \
+            --query "StackResources[0].PhysicalResourceId" \
+            --stack-name "$lambda_stack_id"
+          )
+          if [[ -z "$lambda_function_name" || "$lambda_function_name" == "None" ]]; then 
+            exit 1
+          fi
+          echo "function-name=$lambda_function_name" >> $GITHUB_OUTPUT
+
+  deploy:
+    needs:
+      - "bootstrap"
+      - "prepare"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+
+      - name: "Configure AWS credential"
+        uses: "aws-actions/configure-aws-credentials@v6"
+        with:
+          aws-region: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
+          role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
+
+      - name: "Zip Python code"
+        run: |
+          cd src/serverless
+          zip -r lambda-python-function.zip .
+      
+      - name: "Update Lambda code"
+        run: |
+          aws lambda update-function-code \
+            --function-name "{{ needs.bootstrap.outputs.lambda-function-name }}"
+            --zip-file fileb://lambda-python-function.zip
+
+on:
+  push:
+    branches:
+      - "main"
+    path:
+      - ".github/workflows/serverless-deploy"
+      - "src/serverless/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        default: "development"
+        description: "Choose a target deployment environment"
+        options:
+          - "development"
+          - "production"
+          - "staging"
+        required: true
+        type: "choice"
+
+permissions:
+  contents: "read"
+  id-token: "write"
