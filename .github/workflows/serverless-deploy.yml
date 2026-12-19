@@ -85,7 +85,6 @@ jobs:
             --query "StackResources[0].PhysicalResourceId" \
             --stack-name "$lambda_stack_id"
           )
-          lambda_function_name="None"
           if [[ -z "$lambda_function_name" || "$lambda_function_name" == "None" ]]; then 
             exit 1
           fi
