@@ -106,7 +106,7 @@ jobs:
 
       - name: "Zip Python code"
         run: |
-          (cd src/serverless && zip -r lambda-python-function.zip .)
+          (cd src/serverless && zip -r ../../lambda-python-function.zip .)
       
       - name: "Update Lambda code"
         run: |
