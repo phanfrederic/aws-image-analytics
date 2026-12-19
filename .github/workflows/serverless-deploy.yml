@@ -106,13 +106,12 @@ jobs:
 
       - name: "Zip Python code"
         run: |
-          cd src/serverless
-          zip -r lambda-python-function.zip .
+          (cd src/serverless && zip -r lambda-python-function.zip .)
       
       - name: "Update Lambda code"
         run: |
           aws lambda update-function-code \
-            --function-name "${{ needs.bootstrap.outputs.lambda-function-name }}"
+            --function-name "${{ needs.bootstrap.outputs.lambda-function-name }}" \
             --zip-file fileb://lambda-python-function.zip
 
 on:
