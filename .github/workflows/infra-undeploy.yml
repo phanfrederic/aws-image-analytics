@@ -2,7 +2,7 @@ jobs:
   prepare:
     if: "inputs.confirmation == 'undeploy'"
     outputs:
-      github-workflow-configuration: ${{ steps.load-environment-configuration.outputs.workflow-configuration }}
+      github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Check out repository"
@@ -14,7 +14,7 @@ jobs:
         name: "Load environment configuration"
         run: |
           WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
-          echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> $GITHUB_OUTPUT
+          echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> "$GITHUB_OUTPUT"
 
   bootstrap:
     needs: "prepare"
