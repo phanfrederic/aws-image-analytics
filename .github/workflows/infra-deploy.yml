@@ -11,7 +11,9 @@ jobs:
       
       - name: "Analyze CloudFormation code"
         run: |
-          cfn-lint --non-zero-exit-code error --template ./infra/*.yaml ./infra/**/*.yaml
+          cfn-lint \
+            --non-zero-exit-code error \
+            --template ./infra/*.yaml ./infra/**/*.yaml
 
   prepare:
     needs:
@@ -54,7 +56,7 @@ jobs:
       - name: "Deploy artifact bucket"
         run: |
           aws cloudformation deploy \
-            --stack-name ${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }} \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}" \
             --template-file ./infra/bootstrap.yaml
 
       - id: "get-artifact-bucket-name"
@@ -63,7 +65,7 @@ jobs:
           artifact_bucket_name=$(aws cloudformation describe-stacks \
             --output text \
             --query "Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
-            --stack-name ${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }})
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
           echo "bucket-name=$artifact_bucket_name" >> "$GITHUB_OUTPUT"
 
   deploy:
@@ -90,7 +92,7 @@ jobs:
         run: |
           aws cloudformation package \
             --output-template-file ./packaged-main.yaml \
-            --s3-bucket ${{ needs.bootstrap.outputs.artifact-bucket-name }} \
+            --s3-bucket "${{ needs.bootstrap.outputs.artifact-bucket-name }}" \
             --template-file ./infra/main.yaml
 
       - name: "Deploy CloudFormation stack(s)"
@@ -98,7 +100,7 @@ jobs:
           aws cloudformation deploy \
             --capabilities CAPABILITY_NAMED_IAM \
             --parameter-overrides file://cloudformation-parameter-list.json \
-            --stack-name ${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }} \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
             --template-file ./packaged-main.yaml
 
 on:
