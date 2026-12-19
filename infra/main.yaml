@@ -20,6 +20,11 @@ Resources:
       TemplateURL: "./shared/dynamodb.yaml"
     Type: "AWS::CloudFormation::Stack"
 
+  EksStack:
+    Properties:
+      TemplateURL: ".container/eks.yaml"
+    Type: "AWS::CloudFormation::Stack"
+
   LambdaStack:
     Properties:
       Parameters:

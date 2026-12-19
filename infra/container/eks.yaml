@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Resources:
+  EksCluster:
+    Properties:
+      ResourcesVpcConfig:
+        SubnetIds:
+          - "subnet-013a4ea0a4348c8ff"
+          - "subnet-01c491f13ad641c45"
+      RoleArn: !GetAtt IamRole.Arn
+    Type: "AWS::EKS::Cluster"
+
+  IamRole:
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          Action:
+            - "sts:AssumeRole"
+          Effect: "Allow"
+          Principal:
+            Service:
+              - "eks.amazonaws.com"
+      ManagedPolicyArns:
+        - "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+    Type: "AWS::IAM::Role"
