@@ -57,4 +57,3 @@ def test_put_item(dynamodb_table: Table) -> None:
     assert item["ImageLabel"] == label_list
     assert item["ObjectKey"] == object_key
     datetime.datetime.fromisoformat(item["UploadTime"])
-    assert 1 == 10
