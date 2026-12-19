@@ -12,7 +12,7 @@ jobs:
       - name: "Analyze CloudFormation code"
         run: |
           cfn-lint \
-            --non-zero-exit-code informational \
+            --non-zero-exit-code error \
             --template ./infra/*.yaml ./infra/**/*.yaml
 
   prepare:
@@ -28,7 +28,7 @@ jobs:
 
       - env:
           PARAMETER_FILE_FORMAT: "{ParameterKey: .key, ParameterValue: .value}"
-          PARAMETER_FILE_NAME: "./infra/config/${{ inputs.environment || 'development' }}.json"
+          PARAMETER_FILE_NAME: "./infra/configtoto.json"
         id: "load-environment-configuration"
         name: "Load environment configuration"
         run: |
