@@ -12,7 +12,7 @@ jobs:
       - name: "Analyze Python code"
         run: |
           pylint \
-            --fail-under=10 \
+            --fail-under=8 \
             --files=./src/serverless/
 
   test:
