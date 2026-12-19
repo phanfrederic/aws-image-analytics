@@ -22,7 +22,7 @@ Resources:
 
   EksStack:
     Properties:
-      TemplateURL: ".container/eks.yaml"
+      TemplateURL: "./container/eks.yaml"
     Type: "AWS::CloudFormation::Stack"
 
   LambdaStack:
