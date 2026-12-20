@@ -112,21 +112,21 @@ jobs:
       - name: "Create parameter file"
         run: |
           printf "${{ needs.bootstrap.outputs.cloudformation-stack-parameter }}" | base64 -d > ./cloudformation-parameter-list.json
-          cat ./cloudformation-parameter-list.json
-      # - name: "Package CloudFormation template(s)"
-      #   run: |
-      #     aws cloudformation package \
-      #       --output-template-file ./packaged-main.yaml \
-      #       --s3-bucket "${{ needs.bootstrap.outputs.artifact-bucket-name }}" \
-      #       --template-file ./infra/main.yaml
 
-      # - name: "Deploy CloudFormation stack(s)"
-      #   run: |
-      #     aws cloudformation deploy \
-      #       --capabilities CAPABILITY_NAMED_IAM \
-      #       --parameter-overrides file://cloudformation-parameter-list.json \
-      #       --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
-      #       --template-file ./packaged-main.yaml
+      - name: "Package CloudFormation template(s)"
+        run: |
+          aws cloudformation package \
+            --output-template-file ./packaged-main.yaml \
+            --s3-bucket "${{ needs.bootstrap.outputs.artifact-bucket-name }}" \
+            --template-file ./infra/main.yaml
+
+      - name: "Deploy CloudFormation stack(s)"
+        run: |
+          aws cloudformation deploy \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --parameter-overrides file://cloudformation-parameter-list.json \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
+            --template-file ./packaged-main.yaml
 
 on:
   push:

@@ -1,12 +1,14 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
+Parameters:
+  EksResourcesVpcConfigSubnetIds:
+    Type: "List<AWS::EC2::Subnet::Id>"
+
 Resources:
   EksCluster:
     Properties:
       ResourcesVpcConfig:
-        SubnetIds:
-          - "subnet-013a4ea0a4348c8ff"
-          - "subnet-01c491f13ad641c45"
+        SubnetIds: !Ref EksResourcesVpcConfigSubnetIds
       RoleArn: !GetAtt IamRole.Arn
     Type: "AWS::EKS::Cluster"
 
