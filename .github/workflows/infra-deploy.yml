@@ -70,67 +70,63 @@ jobs:
              exit 1
           fi
 
-          echo $STACK_PARAMETER
           STACK_PARAMETER=$(echo "$STACK_PARAMETER" \
             | base64 -d \
             | jq --arg val "$subnet_id_list" 'map(select(.ParameterKey == "EksResourcesVpcConfigSubnetIds").ParameterValue = $val)' \
             | base64 -w 0)
           echo "stack-parameter=$STACK_PARAMETER" >> "$GITHUB_OUTPUT"
-          echo $STACK_PARAMETER
 
+      - name: "Deploy artifact bucket"
+        run: |
+          aws cloudformation deploy \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}" \
+            --template-file ./infra/bootstrap.yaml
 
+      - id: "get-artifact-bucket-name"
+        name: "Get artifact bucket name"
+        run: |
+          artifact_bucket_name=$(aws cloudformation describe-stacks \
+            --output text \
+            --query "Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
+            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
+          if [[ -z "$artifact_bucket_name" || "$artifact_bucket_name" == "None" ]]; then 
+            exit 1
+          fi
+          echo "bucket-name=$artifact_bucket_name" >> "$GITHUB_OUTPUT"
 
-  #     - name: "Deploy artifact bucket"
-  #       run: |
-  #         aws cloudformation deploy \
-  #           --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}" \
-  #           --template-file ./infra/bootstrap.yaml
+  deploy:
+    needs: 
+      - "bootstrap"
+      - "prepare"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
 
-  #     - id: "get-artifact-bucket-name"
-  #       name: "Get artifact bucket name"
-  #       run: |
-  #         artifact_bucket_name=$(aws cloudformation describe-stacks \
-  #           --output text \
-  #           --query "Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
-  #           --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
-  #         if [[ -z "$artifact_bucket_name" || "$artifact_bucket_name" == "None" ]]; then 
-  #           exit 1
-  #         fi
-  #         echo "bucket-name=$artifact_bucket_name" >> "$GITHUB_OUTPUT"
+      - name: "Configure AWS credential"
+        uses: "aws-actions/configure-aws-credentials@v6"
+        with:
+          aws-region: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
+          role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
 
-  # deploy:
-  #   needs: 
-  #     - "bootstrap"
-  #     - "prepare"
-  #   runs-on: "ubuntu-latest"
-  #   steps:
-  #     - name: "Check out repository"
-  #       uses: "actions/checkout@v7"
+      - name: "Create parameter file"
+        run: |
+          printf "${{ needs.bootstrap.outputs.cloudformation-stack-parameter }}" | base64 -d > ./cloudformation-parameter-list.json
+          cat ./cloudformation-parameter-list.json
+      # - name: "Package CloudFormation template(s)"
+      #   run: |
+      #     aws cloudformation package \
+      #       --output-template-file ./packaged-main.yaml \
+      #       --s3-bucket "${{ needs.bootstrap.outputs.artifact-bucket-name }}" \
+      #       --template-file ./infra/main.yaml
 
-  #     - name: "Configure AWS credential"
-  #       uses: "aws-actions/configure-aws-credentials@v6"
-  #       with:
-  #         aws-region: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
-  #         role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
-
-  #     - name: "Create parameter file"
-  #       run: |
-  #         printf "${{ needs.prepare.outputs.cloudformation-stack-parameter }}" | base64 -d > ./cloudformation-parameter-list.json
-
-  #     - name: "Package CloudFormation template(s)"
-  #       run: |
-  #         aws cloudformation package \
-  #           --output-template-file ./packaged-main.yaml \
-  #           --s3-bucket "${{ needs.bootstrap.outputs.artifact-bucket-name }}" \
-  #           --template-file ./infra/main.yaml
-
-  #     - name: "Deploy CloudFormation stack(s)"
-  #       run: |
-  #         aws cloudformation deploy \
-  #           --capabilities CAPABILITY_NAMED_IAM \
-  #           --parameter-overrides file://cloudformation-parameter-list.json \
-  #           --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
-  #           --template-file ./packaged-main.yaml
+      # - name: "Deploy CloudFormation stack(s)"
+      #   run: |
+      #     aws cloudformation deploy \
+      #       --capabilities CAPABILITY_NAMED_IAM \
+      #       --parameter-overrides file://cloudformation-parameter-list.json \
+      #       --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
+      #       --template-file ./packaged-main.yaml
 
 on:
   push:
