@@ -1,5 +1,6 @@
 {
     "cloudformation_stack_parameter": {
+        "EksResourcesVpcConfigSubnetIds": "",
         "LambdaRekognitionMaxLabels": "10",
         "LambdaRekognitionMinConfidence": "80",
         "LambdaRuntime": "python3.14",
