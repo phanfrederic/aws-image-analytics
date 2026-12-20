@@ -56,8 +56,8 @@ jobs:
           role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
 
       - env:
-          STACK_PARAMETER: "${{ needs.prepare.outputs.cloudformation-stack-parameter }}"
-        id: get-subnet-id
+          CLOUDFORMATION_STACK_PARAMETER: "${{ needs.prepare.outputs.cloudformation-stack-parameter }}"
+        id: "get-subnet-id"
         name: "Get subnet ID(s)"
         run: |
           subnet_id_list=$(aws ec2 describe-subnets \
@@ -69,12 +69,11 @@ jobs:
           if [[ -z "$subnet_id_list" || "$subnet_id_list" == "None" ]]; then 
              exit 1
           fi
-
-          STACK_PARAMETER=$(echo "$STACK_PARAMETER" \
+          CLOUDFORMATION_STACK_PARAMETER=$(echo "$CLOUDFORMATION_STACK_PARAMETER" \
             | base64 -d \
             | jq --arg val "$subnet_id_list" 'map(select(.ParameterKey == "EksResourcesVpcConfigSubnetIds").ParameterValue = $val)' \
             | base64 -w 0)
-          echo "stack-parameter=$STACK_PARAMETER" >> "$GITHUB_OUTPUT"
+          echo "stack-parameter=$CLOUDFORMATION_STACK_PARAMETER" >> "$GITHUB_OUTPUT"
 
       - name: "Deploy artifact bucket"
         run: |
