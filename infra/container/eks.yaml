@@ -5,14 +5,7 @@ Parameters:
     Type: "List<AWS::EC2::Subnet::Id>"
 
 Resources:
-  EksCluster:
-    Properties:
-      ResourcesVpcConfig:
-        SubnetIds: !Ref EksResourcesVpcConfigSubnetIds
-      RoleArn: !GetAtt IamRole.Arn
-    Type: "AWS::EKS::Cluster"
-
-  IamRole:
+  ClusterIamRole:
     Properties:
       AssumeRolePolicyDocument:
         Statement:
@@ -22,6 +15,39 @@ Resources:
           Principal:
             Service:
               - "eks.amazonaws.com"
+        Version: "2012-10-17"
       ManagedPolicyArns:
         - "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+    Type: "AWS::IAM::Role"
+
+  EksCluster:
+    Properties:
+      ResourcesVpcConfig:
+        SubnetIds: !Ref EksResourcesVpcConfigSubnetIds
+      RoleArn: !GetAtt ClusterIamRole.Arn
+    Type: "AWS::EKS::Cluster"
+
+  EksFargateProfile:
+    Properties:
+      ClusterName: !Ref EksCluster
+      PodExecutionRoleArn: !GetAtt PodIamRole.Arn
+      Selectors:
+        - Namespace: "default"
+        - Namespace: "kube-system"
+      Subnets: !Ref EksResourcesVpcConfigSubnetIds
+    Type: "AWS::EKS::FargateProfile"
+
+  PodIamRole:
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          Action:
+            - "sts:AssumeRole"
+          Effect: "Allow"
+          Principal:
+            Service:
+              - "eks-fargate-pods.amazonaws.com"
+        Version: "2012-10-17"
+      ManagedPolicyArns:
+        - "arn:aws:iam::aws:policy/AmazonEKSFargatePodExecutionRolePolicy"
     Type: "AWS::IAM::Role"
