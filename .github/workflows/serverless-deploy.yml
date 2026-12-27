@@ -120,7 +120,7 @@ on:
   push:
     branches:
       - "main"
-    path:
+    paths:
       - ".github/workflows/serverless-deploy"
       - "src/serverless/**"
   workflow_dispatch:
