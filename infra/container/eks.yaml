@@ -27,17 +27,20 @@ Resources:
       RoleArn: !GetAtt ClusterIamRole.Arn
     Type: "AWS::EKS::Cluster"
 
-  EksFargateProfile:
+  EksNodegroup:
     Properties:
       ClusterName: !Ref EksCluster
-      PodExecutionRoleArn: !GetAtt PodIamRole.Arn
-      Selectors:
-        - Namespace: "default"
-        - Namespace: "kube-system"
+      # InstanceTypes:
+      #   - "t4g.nano"
+      NodeRole: !GetAtt NodeIamRole.Arn
+      # ScalingConfig:
+      #   DesiredSize: 1
+      #   MaxSize: 2
+      #   MinSize: 1
       Subnets: !Ref EksResourcesVpcConfigSubnetIds
-    Type: "AWS::EKS::FargateProfile"
+    Type: "AWS::EKS::Nodegroup"
 
-  PodIamRole:
+  NodeIamRole:
     Properties:
       AssumeRolePolicyDocument:
         Statement:
@@ -46,8 +49,9 @@ Resources:
           Effect: "Allow"
           Principal:
             Service:
-              - "eks-fargate-pods.amazonaws.com"
+              - "ec2.amazonaws.com"
         Version: "2012-10-17"
       ManagedPolicyArns:
-        - "arn:aws:iam::aws:policy/AmazonEKSFargatePodExecutionRolePolicy"
+        - "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
+        - "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
     Type: "AWS::IAM::Role"
