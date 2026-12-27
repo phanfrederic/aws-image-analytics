@@ -29,6 +29,7 @@ Resources:
 
   EksNodegroup:
     Properties:
+      AmiType: "AL2023_ARM_64_STANDARD"
       ClusterName: !Ref EksCluster
       InstanceTypes:
         - "t4g.micro"
