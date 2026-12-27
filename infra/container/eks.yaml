@@ -30,8 +30,8 @@ Resources:
   EksNodegroup:
     Properties:
       ClusterName: !Ref EksCluster
-      # InstanceTypes:
-      #   - "t4g.nano"
+      InstanceTypes:
+        - "t4g.micro"
       NodeRole: !GetAtt NodeIamRole.Arn
       # ScalingConfig:
       #   DesiredSize: 1
