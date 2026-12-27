@@ -121,7 +121,7 @@ on:
     branches:
       - "main"
     paths:
-      - ".github/workflows/serverless-deploy"
+      - ".github/workflows/serverless-deploy.yml"
       - "src/serverless/**"
   workflow_dispatch:
     inputs:
