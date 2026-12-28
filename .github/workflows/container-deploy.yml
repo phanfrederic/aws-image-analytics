@@ -1,0 +1,28 @@
+jobs:
+  deploy:
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "TBD"
+        run: echo "hello world"
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - ".github/workflows/container-deploy.yml"
+      - "k8s/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        default: "development"
+        description: "Choose a target deployment environment"
+        options:
+          - "development"
+          - "production"
+          - "staging"
+        required: true
+        type: "choice"
+
+permissions:
+  contents: "read"
+  id-token: "write"
