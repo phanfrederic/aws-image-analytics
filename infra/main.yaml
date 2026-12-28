@@ -1,6 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
 Parameters:
+  EksAmiType:
+    Type: "String"
+  EksInstanceTypes:
+    Type: "String"
   EksResourcesVpcConfigSubnetIds:
     Type: "String"
   LambdaRekognitionMaxLabels:
@@ -25,6 +29,8 @@ Resources:
   EksStack:
     Properties:
       Parameters:
+        EksAmiType: !Ref EksAmiType
+        EksInstanceTypes: !Ref EksInstanceTypes
         EksResourcesVpcConfigSubnetIds: !Ref EksResourcesVpcConfigSubnetIds
       TemplateURL: "./container/eks.yaml"
     Type: "AWS::CloudFormation::Stack"

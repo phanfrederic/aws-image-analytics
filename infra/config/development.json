@@ -1,5 +1,7 @@
 {
     "cloudformation_stack_parameter": {
+        "EksAmiType": "AL2023_ARM_64_STANDARD",
+        "EksInstanceTypes": "t4g.micro",
         "EksResourcesVpcConfigSubnetIds": "",
         "LambdaRekognitionMaxLabels": "10",
         "LambdaRekognitionMinConfidence": "80",

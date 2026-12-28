@@ -1,6 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
 Parameters:
+  EksAmiType:
+    Type: "String"
+  EksInstanceTypes:
+    Type: "String"
   EksResourcesVpcConfigSubnetIds:
     Type: "List<AWS::EC2::Subnet::Id>"
 
@@ -29,10 +33,10 @@ Resources:
 
   EksNodegroup:
     Properties:
-      AmiType: "AL2023_ARM_64_STANDARD"
+      AmiType: !Ref EksAmiType
       ClusterName: !Ref EksCluster
       InstanceTypes:
-        - "t4g.micro"
+        - !Ref EksInstanceTypes
       NodeRole: !GetAtt NodeIamRole.Arn
       Subnets: !Ref EksResourcesVpcConfigSubnetIds
     Type: "AWS::EKS::Nodegroup"
