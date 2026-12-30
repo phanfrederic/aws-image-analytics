@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hello-eks
+  name: hello-eks
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-eks
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: hello-eks
+    spec:
+      containers:
+      - image: nginx:1.27
+        name: nginx
+        ports:
+        - containerPort: 80
+        resources: {}
+status: {}

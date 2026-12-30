@@ -1,9 +1,43 @@
 jobs:
-  deploy:
+  prepare:
+    outputs:
+      github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
     runs-on: "ubuntu-latest"
     steps:
-      - name: "TBD"
-        run: echo "hello world"
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+      
+      - env: 
+          PARAMETER_FILE_NAME: "./infra/config/${{ inputs.environment || 'development' }}.json"
+        id: "load-environment-configuration"
+        name: "Load environment configuration"
+        run: |
+          WORKFLOW_CONFIGURATION=$(jq -ce ".github_workflow_configuration" "$PARAMETER_FILE_NAME")
+          echo "workflow-configuration=$WORKFLOW_CONFIGURATION" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs:
+      - "prepare"
+    runs-on: "ubuntu-latest"
+    steps:
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+
+      - name: "Configure AWS credential"
+        uses: "aws-actions/configure-aws-credentials@v6"
+        with:
+          aws-region: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
+          role-to-assume: "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).assumed_role_arn }}"
+      
+      - name: "Configure cluster connection"
+        run: |
+          aws eks update-kubeconfig \
+            --region "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}" \
+            --name EksCluster-DkhZpb43MXOY
+
+      - name: "Apply resource configuration"
+        run: |
+          kubectl apply --kustomize=k8s/
 on:
   push:
     branches:
