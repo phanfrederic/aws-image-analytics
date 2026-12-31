@@ -12,7 +12,7 @@ jobs:
         run: |
           cfn-lint \
             --non-zero-exit-code="error" \
-            --template="./infra/*.yaml ./infra/**/*.yaml"
+            --template ./infra/*.yaml ./infra/**/*.yaml
 
   prepare:
     needs:
