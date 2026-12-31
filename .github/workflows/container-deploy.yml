@@ -87,8 +87,7 @@ jobs:
 
       - name: "Apply resource configuration"
         run: |
-          kubectl apply \
-            --filename="./k8s/"
+          kubectl apply --filename="./k8s/"
 
 on:
   push:
