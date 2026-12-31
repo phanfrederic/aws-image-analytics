@@ -19,7 +19,7 @@ jobs:
     needs: 
       - "prepare"
     outputs:
-      eks_cluster_name: "${{ steps.get-cluster-name.outputs.cluster-name }}"
+      eks-cluster-name: "${{ steps.get-cluster-name.outputs.cluster-name }}"
     runs-on: "ubuntu-latest"
     steps:
       - name: "Configure AWS credential"
@@ -31,11 +31,11 @@ jobs:
       - id: "get-cluster-name"
         name: "Get cluster name"
         run: |
-          eks_stack_id=$(aws cloudformation describe-stack-resource \ 
+          eks_stack_id=$(aws cloudformation describe-stack-resource \
             --logical-resource-id="EksStack" \
             --output="text" \
             --query="StackResourceDetail.PhysicalResourceId" \
-            --stack-name="${{ fromJSON(needs.prepare.outputs.github_workflow_configuration).deploy_stack_name }}")
+            --stack-name="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}")
           if [[ -z "$eks_stack_id" || "$eks_stack_id" == "None" ]]; then 
             exit 1
           fi
@@ -44,7 +44,7 @@ jobs:
             --logical-resource-id="EksCluster" \
             --output="text" \
             --query="StackResourceDetail.PhysicalResourceId" \
-            --stack-name=$eks_stack_id \)
+            --stack-name=$eks_stack_id)
           if [[ -z "$eks_cluster_name" || "$eks_cluster_name" == "None" ]]; then 
             exit 1
           fi
@@ -68,7 +68,7 @@ jobs:
       - name: "Configure cluster connection"
         run: |
           aws eks update-kubeconfig \
-            --name="${{ needs.bootstrap.outputs.eks_cluster_name }}" \
+            --name="${{ needs.bootstrap.outputs.eks-cluster-name }}" \
             --region="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deployment_region_name }}"
 
       - name: "Apply resource configuration"
