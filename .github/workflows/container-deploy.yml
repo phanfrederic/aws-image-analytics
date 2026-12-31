@@ -1,4 +1,15 @@
 jobs:
+  check:
+    runs-on: "ubuntu-latest"
+    steps: 
+      - name: "Check out repository"
+        uses: "actions/checkout@v7"
+
+      - name: "Analyze Kubernetes file(s)"
+        uses: "stackrox/kube-linter-action@v1"
+        with:
+          directory: "./k8s/"
+
   prepare:
     outputs:
       github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
@@ -74,7 +85,7 @@ jobs:
       - name: "Apply resource configuration"
         run: |
           kubectl apply \
-            --filename="k8s/"
+            --filename="./k8s/"
 
 on:
   push:
