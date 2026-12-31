@@ -13,7 +13,7 @@ jobs:
         run: |
           pylint \
             --fail-under=8 \
-            --files=./src/serverless/
+            --files="./src/serverless/"
 
   test:
     needs:
