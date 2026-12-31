@@ -51,7 +51,7 @@ jobs:
 
               for bucket_name in $bucket_name_list; do
                 aws s3 rm "s3://$bucket_name" \
-                  --recursive=true
+                  --recursive
               done
             done
           done
