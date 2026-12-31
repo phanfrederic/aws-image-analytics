@@ -32,25 +32,26 @@ jobs:
         name: "Empty S3 bucket(s)"
         run: |
           for root_stack_name in $BOOTSTRAP_STACK_NAME $DEPLOY_STACK_NAME; do
-            if ! aws cloudformation describe-stacks --stack-name "$root_stack_name" > /dev/null 2>&1; then
+            if ! aws cloudformation describe-stacks --stack-name="$root_stack_name" > /dev/null 2>&1; then
               continue
             fi
 
             nested_stack_name_list=$(aws cloudformation list-stack-resources \
-              --output text \
-              --query "StackResourceSummaries[?ResourceType=='AWS::CloudFormation::Stack'].PhysicalResourceId" \
+              --output="text" \
+              --query="StackResourceSummaries[?ResourceType=='AWS::CloudFormation::Stack'].PhysicalResourceId" \
               --stack-name "$root_stack_name"
             )
 
             for stack_name in $nested_stack_name_list $root_stack_name; do
               bucket_name_list=$(aws cloudformation list-stack-resources \
-                --output text \
-                --query "StackResourceSummaries[?ResourceType=='AWS::S3::Bucket'].PhysicalResourceId" \
-                --stack-name "$stack_name"
+                --output="text" \
+                --query="StackResourceSummaries[?ResourceType=='AWS::S3::Bucket'].PhysicalResourceId" \
+                --stack-name="$stack_name"
               )
 
               for bucket_name in $bucket_name_list; do
-                aws s3 rm s3://$bucket_name --recursive
+                aws s3 rm "s3://$bucket_name" \
+                  --recursive=true
               done
             done
           done
@@ -73,12 +74,12 @@ jobs:
         name: "Undeploy CloudFormation stack(s)"
         run: |
           for root_stack_name in $BOOTSTRAP_STACK_NAME $DEPLOY_STACK_NAME; do
-            if ! aws cloudformation describe-stacks --stack-name "$root_stack_name" > /dev/null 2>&1; then
+            if ! aws cloudformation describe-stacks --stack-name="$root_stack_name" > /dev/null 2>&1; then
               continue
             fi
 
-            aws cloudformation delete-stack --stack-name "$root_stack_name"
-            aws cloudformation wait stack-delete-complete --stack-name "$root_stack_name"
+            aws cloudformation delete-stack --stack-name="$root_stack_name"
+            aws cloudformation wait stack-delete-complete --stack-name="$root_stack_name"
           done
 
 on:
