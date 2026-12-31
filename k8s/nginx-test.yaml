@@ -16,7 +16,7 @@ spec:
         app: hello-eks
     spec:
       containers:
-      - image: nginx:1.26
+      - image: nginx:1.27
         name: nginx
         ports:
         - containerPort: 80
