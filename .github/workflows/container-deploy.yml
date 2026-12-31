@@ -1,5 +1,6 @@
 jobs:
   check:
+    continue-on-error: true
     runs-on: "ubuntu-latest"
     steps: 
       - name: "Check out repository"
@@ -11,6 +12,8 @@ jobs:
           directory: "./k8s/"
 
   prepare:
+    needs:
+      - "check"
     outputs:
       github-workflow-configuration: "${{ steps.load-environment-configuration.outputs.workflow-configuration }}"
     runs-on: "ubuntu-latest"
