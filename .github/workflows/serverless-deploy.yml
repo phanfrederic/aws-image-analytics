@@ -71,19 +71,19 @@ jobs:
         name: "Get Lambda function name"
         run: |
           lambda_stack_id=$(aws cloudformation describe-stack-resources \
-            --logical-resource-id "LambdaStack" \
-            --output text \
-            --query "StackResources[0].PhysicalResourceId" \
-            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}")
+            --logical-resource-id="LambdaStack" \
+            --output="text" \
+            --query="StackResources[0].PhysicalResourceId" \
+            --stack-name="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}")
           if [[ -z "$lambda_stack_id" || "$lambda_stack_id" == "None" ]]; then 
             exit 1
           fi
 
           lambda_function_name=$(aws cloudformation describe-stack-resources \
-            --logical-resource-id "LambdaFunction" \
-            --output text \
-            --query "StackResources[0].PhysicalResourceId" \
-            --stack-name "$lambda_stack_id"
+            --logical-resource-id="LambdaFunction" \
+            --output="text" \
+            --query="StackResources[0].PhysicalResourceId" \
+            --stack-name="$lambda_stack_id"
           )
           if [[ -z "$lambda_function_name" || "$lambda_function_name" == "None" ]]; then 
             exit 1
@@ -113,8 +113,8 @@ jobs:
       - name: "Update Lambda code"
         run: |
           aws lambda update-function-code \
-            --function-name "${{ needs.bootstrap.outputs.lambda-function-name }}" \
-            --zip-file fileb://lambda-python-function.zip
+            --function-name="${{ needs.bootstrap.outputs.lambda-function-name }}" \
+            --zip-file=fileb://lambda-python-function.zip
 
 on:
   push:
