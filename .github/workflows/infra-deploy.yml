@@ -6,14 +6,13 @@ jobs:
         uses: "actions/checkout@v7"
       
       - name: "Install linter"
-        run: |
-          pip install cfn-lint
+        run: pip install cfn-lint
       
       - name: "Analyze CloudFormation code"
         run: |
           cfn-lint \
-            --non-zero-exit-code error \
-            --template ./infra/*.yaml ./infra/**/*.yaml
+            --non-zero-exit-code="error" \
+            --template="./infra/*.yaml" "./infra/**/*.yaml"
 
   prepare:
     needs:
@@ -57,16 +56,16 @@ jobs:
       - name: "Deploy artifact bucket"
         run: |
           aws cloudformation deploy \
-            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}" \
-            --template-file ./infra/bootstrap.yaml
+            --stack-name="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}" \
+            --template-file="./infra/bootstrap.yaml"
 
       - id: "get-artifact-bucket-name"
         name: "Get artifact bucket name"
         run: |
           artifact_bucket_name=$(aws cloudformation describe-stacks \
-            --output text \
-            --query "Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
-            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
+            --output="text" \
+            --query="Stacks[0].Outputs[?OutputKey=='S3BucketName'].OutputValue" \
+            --stack-name="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).bootstrap_stack_name }}")
           if [[ -z "$artifact_bucket_name" || "$artifact_bucket_name" == "None" ]]; then 
             exit 1
           fi
@@ -91,9 +90,9 @@ jobs:
         name: "Get subnet ID(s)"
         run: |
           subnet_id_list=$(aws ec2 describe-subnets \
-            --filters "Name=default-for-az,Values=true" \
-            --output text \
-            --query "Subnets[:2].SubnetId" \
+            --filters="Name=default-for-az,Values=true" \
+            --output="text" \
+            --query="Subnets[:2].SubnetId" \
             | tr '\t' ','
           )
           if [[ -z "$subnet_id_list" || "$subnet_id_list" == "None" ]]; then 
@@ -123,22 +122,23 @@ jobs:
 
       - name: "Create parameter file"
         run: |
-          printf "${{ needs.bootstrap_2.outputs.cloudformation-stack-parameter }}" | base64 -d > ./cloudformation-parameter-list.json
+          printf "${{ needs.bootstrap_2.outputs.cloudformation-stack-parameter }}" \
+            | base64 -d > ./cloudformation-parameter-list.json
 
       - name: "Package CloudFormation template(s)"
         run: |
           aws cloudformation package \
-            --output-template-file ./packaged-main.yaml \
-            --s3-bucket "${{ needs.bootstrap_1.outputs.artifact-bucket-name }}" \
-            --template-file ./infra/main.yaml
+            --output-template-file="./packaged-main.yaml" \
+            --s3-bucket="${{ needs.bootstrap_1.outputs.artifact-bucket-name }}" \
+            --template-file="./infra/main.yaml"
 
       - name: "Deploy CloudFormation stack(s)"
         run: |
           aws cloudformation deploy \
-            --capabilities CAPABILITY_NAMED_IAM \
-            --parameter-overrides file://cloudformation-parameter-list.json \
-            --stack-name "${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
-            --template-file ./packaged-main.yaml
+            --capabilities="CAPABILITY_NAMED_IAM" \
+            --parameter-overrides="file://cloudformation-parameter-list.json" \
+            --stack-name="${{ fromJSON(needs.prepare.outputs.github-workflow-configuration).deploy_stack_name }}" \
+            --template-file="./packaged-main.yaml"
 
 on:
   push:
