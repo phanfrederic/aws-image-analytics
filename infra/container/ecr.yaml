@@ -1,0 +1,7 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Resources:
+  EcrRepository:
+    Properties:
+      EmptyOnDelete: true
+    Type: "AWS::ECR::Repository"
