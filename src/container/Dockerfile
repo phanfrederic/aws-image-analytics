@@ -10,7 +10,6 @@ EXPOSE 8000
 
 CMD [\
     "uvicorn", \
-    "--entrypoint",\
     "main:app",\
     "--host",\
     "0.0.0.0",\
