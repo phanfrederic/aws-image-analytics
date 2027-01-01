@@ -13,5 +13,5 @@ CMD [\
     "--entrypoint",\
     "main:app",\
     "--port",\
-    "8000"
+    "8000"\
 ]
