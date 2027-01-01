@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install --requirement requirements.txt
+
+EXPOSE 8000
+
+CMD [\
+    "uvicorn", \
+    "--entrypoint",\
+    "main:app",\
+    "--port",\
+    "8000"
+]
